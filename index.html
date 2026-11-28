@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123f43">
+  <title>College Student Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=4">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="supabase-config.js?v=3" defer></script>
+  <script src="app.js?v=5" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="College Student Portal home">
+        <span class="brand-mark" aria-hidden="true">C</span>
+        <span>
+          <strong id="institution-name">Your College</strong>
+          <small>Student portal</small>
+        </span>
+      </a>
+      <div class="account-tools">
+        <span id="student-name-display" class="student-name" hidden></span>
+        <button id="btn-logout" class="button button-outline" type="button" hidden>Sign out</button>
+      </div>
+    </header>
+
+    <main>
+      <section id="auth-view" class="auth-layout" aria-labelledby="auth-heading">
+        <div class="welcome-panel">
+          <span class="eyebrow">A better way to stay on track</span>
+          <h1 id="auth-heading">Your college life, all in one place.</h1>
+          <p>Check your subjects, follow your schedule, and keep up with your academic progress.</p>
+          <div class="welcome-foot">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>Student portal setup draft</span>
+          </div>
+        </div>
+
+        <div class="auth-card">
+          <div class="auth-card-heading">
+            <span class="eyebrow">Student access</span>
+            <h2 id="auth-title">Welcome back</h2>
+            <p id="auth-subtitle">Sign in with your college email address.</p>
+          </div>
+          <div class="auth-switch" role="group" aria-label="Sign in or request an account">
+            <button class="auth-tab" type="button" data-auth-mode="login" aria-pressed="true">Log in</button>
+            <button class="auth-tab" type="button" data-auth-mode="signup" aria-pressed="false">Enroll / sign up</button>
+          </div>
+          <p id="auth-message" class="notice" role="status" aria-live="polite" hidden></p>
+
+          <form id="login-form" class="form-stack">
+            <div class="field">
+              <label for="login-email">College email</label>
+              <input id="login-email" type="email" autocomplete="username" placeholder="name@college.edu" required>
+            </div>
+            <div class="field">
+              <label for="login-password">Password</label>
+              <input id="login-password" type="password" autocomplete="current-password" required>
+            </div>
+            <button class="button button-primary" type="submit">Log in</button>
+            <button class="text-button auth-recovery-link" type="button" id="show-reset-form">Forgot your password?</button>
+          </form>
+
+          <form id="reset-form" class="form-stack" hidden>
+            <div class="field">
+              <label for="reset-email">College email</label>
+              <input id="reset-email" type="email" autocomplete="email" required>
+            </div>
+            <button class="button button-primary" type="submit">Send reset link</button>
+            <button class="text-button auth-recovery-link" type="button" data-return-login>Back to sign in</button>
+          </form>
+
+          <form id="update-password-form" class="form-stack" hidden>
+            <div class="field">
+              <label for="new-password">New password</label>
+              <input id="new-password" type="password" autocomplete="new-password" minlength="10" required>
+              <small>Use at least 10 characters.</small>
+            </div>
+            <div class="field">
+              <label for="new-password-confirm">Confirm new password</label>
+              <input id="new-password-confirm" type="password" autocomplete="new-password" minlength="10" required>
+            </div>
+            <button class="button button-primary" type="submit">Update password</button>
+          </form>
+
+          <form id="signup-form" class="form-stack" hidden>
+            <div class="form-row">
+              <div class="field">
+                <label for="signup-first-name">First name</label>
+                <input id="signup-first-name" autocomplete="given-name" required>
+              </div>
+              <div class="field">
+                <label for="signup-last-name">Surname</label>
+                <input id="signup-last-name" autocomplete="family-name" required>
+              </div>
+            </div>
+            <div class="field">
+              <label for="signup-middle-name">Middle name (optional)</label>
+              <input id="signup-middle-name" autocomplete="additional-name">
+            </div>
+            <div class="field">
+              <label for="signup-age">Age</label>
+              <input id="signup-age" type="number" min="1" max="120" inputmode="numeric" required>
+            </div>
+            <div class="field">
+              <label for="signup-email">College email</label>
+              <input id="signup-email" type="email" autocomplete="email" placeholder="name@college.edu" required>
+            </div>
+            <div class="form-row">
+              <div class="field">
+                <label for="signup-program">Program / course</label>
+                <select id="signup-program" required>
+                  <option value="">Programs will appear after setup</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="signup-year-level">Year level</label>
+                <input id="signup-year-level" type="number" min="1" max="8" inputmode="numeric" placeholder="e.g. 1" required>
+              </div>
+            </div>
+            <div class="field">
+              <label for="signup-academic-year">Academic year</label>
+              <input id="signup-academic-year" placeholder="e.g. 2026–2027" required>
+            </div>
+            <div class="field">
+              <label for="signup-password">Create password</label>
+              <input id="signup-password" type="password" autocomplete="new-password" minlength="10" required>
+              <small>Use at least 10 characters.</small>
+            </div>
+            <div class="field">
+              <label for="signup-password-confirm">Confirm password</label>
+              <input id="signup-password-confirm" type="password" autocomplete="new-password" minlength="10" required>
+            </div>
+            <button class="button button-primary" type="submit">Send enrollment request</button>
+          </form>
+          <p class="privacy-note">New accounts require school verification. Student records are only available after staff approval.</p>
+        </div>
+      </section>
+
+      <section id="portal-view" hidden>
+        <div id="pending-view" class="pending-panel" hidden>
+          <span class="pending-icon" aria-hidden="true">…</span>
+          <div>
+            <span class="eyebrow">Enrollment request received</span>
+            <h1>Waiting for school approval</h1>
+            <p>Your account is not active yet. Once the school verifies your student information, your dashboard and academic records will become available.</p>
+          </div>
+        </div>
+
+        <div id="portal-content" class="portal-layout" hidden>
+          <aside class="sidebar">
+            <div class="sidebar-label">Student workspace</div>
+            <nav class="side-nav" aria-label="Student portal pages">
+              <button type="button" data-page="dashboard" aria-current="page"><span aria-hidden="true">▦</span> Overview</button>
+              <button type="button" data-page="subjects"><span aria-hidden="true">▤</span> Subjects</button>
+              <button type="button" data-page="courses"><span aria-hidden="true">＋</span> Course catalog</button>
+              <button type="button" data-page="schedule"><span aria-hidden="true">◷</span> Class schedule</button>
+              <button type="button" data-page="grades"><span aria-hidden="true">▥</span> Grades</button>
+              <button type="button" data-page="attendance"><span aria-hidden="true">✓</span> Attendance</button>
+              <button type="button" data-page="calendar"><span aria-hidden="true">▦</span> Academic calendar</button>
+              <button type="button" data-page="profile"><span aria-hidden="true">◉</span> Student profile</button>
+              <button type="button" data-page="announcements"><span aria-hidden="true">◌</span> Announcements</button>
+              <button type="button" data-page="support"><span aria-hidden="true">?</span> Help & support</button>
+            </nav>
+          </aside>
+
+          <div class="page-content">
+            <p id="portal-message" class="notice" role="status" aria-live="polite" hidden></p>
+            <section id="page-dashboard" class="portal-page" aria-labelledby="dashboard-title">
+              <div class="page-heading">
+                <div>
+                  <span class="eyebrow">Student workspace</span>
+                  <h1 id="dashboard-title">Your overview</h1>
+                  <p class="muted">A quick look at your college year.</p>
+                </div>
+                <span class="academic-badge" id="dashboard-academic-year">Academic year —</span>
+              </div>
+              <div class="welcome-card">
+                <div>
+                  <span class="eyebrow">Welcome back</span>
+                  <h2 id="dashboard-student-name">Student</h2>
+                  <p id="dashboard-program-line">Your program and year level will appear here.</p>
+                </div>
+                <span class="welcome-monogram" id="student-monogram" aria-hidden="true">S</span>
+              </div>
+              <div class="summary-grid">
+                <article class="summary-card"><span>Program</span><strong id="summary-program">—</strong></article>
+                <article class="summary-card"><span>Year level</span><strong id="summary-year">—</strong></article>
+                <article class="summary-card"><span>Enrolled subjects</span><strong id="summary-subject-count">—</strong></article>
+              </div>
+              <div class="content-card">
+                <div class="section-heading"><div><span class="eyebrow">Stay informed</span><h2>Latest announcements</h2></div><button class="text-button" type="button" data-page-link="announcements">View all</button></div>
+                <div id="dashboard-announcements" class="announcement-list"><p class="empty-state">Loading announcements…</p></div>
+              </div>
+            </section>
+
+            <section id="page-subjects" class="portal-page" aria-labelledby="subjects-title" hidden>
+              <div class="page-heading"><div><span class="eyebrow">Learning</span><h1 id="subjects-title">My subjects</h1><p class="muted">Courses assigned to your current academic year.</p></div></div>
+              <div class="content-card table-card"><div class="table-scroll"><table><thead><tr><th>Code</th><th>Subject</th><th>Units</th><th>Term</th><th>Instructor</th></tr></thead><tbody id="subjects-body"></tbody></table></div></div>
+            </section>
+
+            <section id="page-courses" class="portal-page" aria-labelledby="courses-title" hidden>
+              <div class="page-heading"><div><span class="eyebrow">Class registration</span><h1 id="courses-title">Course catalog</h1><p class="muted">Browse and register for courses available to your program and year level.</p></div></div>
+              <p id="courses-message" class="notice" role="status" aria-live="polite" hidden></p>
+              <div id="course-catalog" class="course-catalog"><p class="empty-state">Loading courses…</p></div>
+            </section>
+
+            <section id="page-schedule" class="portal-page" aria-labelledby="schedule-title" hidden>
+              <div class="page-heading"><div><span class="eyebrow">Plan your week</span><h1 id="schedule-title">Class schedule</h1><p class="muted">Your confirmed class meetings.</p></div></div>
+              <div class="content-card table-card"><div class="table-scroll"><table><thead><tr><th>Day</th><th>Time</th><th>Subject</th><th>Room</th><th>Instructor</th></tr></thead><tbody id="schedule-body"></tbody></table></div></div>
+            </section>
+
+            <section id="page-grades" class="portal-page" aria-labelledby="grades-title" hidden>
+              <div class="page-heading"><div><span class="eyebrow">Academic progress</span><h1 id="grades-title">Grades</h1><p class="muted">Only grades released by your instructors are shown.</p></div></div>
+              <div class="content-card table-card"><div class="table-scroll"><table><thead><tr><th>Code</th><th>Subject</th><th>Term</th><th>Grade</th></tr></thead><tbody id="grades-body"></tbody></table></div></div>
+            </section>
+
+            <section id="page-attendance" class="portal-page" aria-labelledby="attendance-title" hidden>
+              <div class="page-heading"><div><span class="eyebrow">Academic progress</span><h1 id="attendance-title">Attendance</h1><p class="muted">Attendance records for your enrolled subjects.</p></div></div>
+              <div class="content-card table-card"><div class="table-scroll"><table><thead><tr><th>Date</th><th>Subject</th><th>Status</th><th>Note</th></tr></thead><tbody id="attendance-body"></tbody></table></div></div>
+            </section>
+
+            <section id="page-calendar" class="portal-page" aria-labelledby="academic-calendar-title" hidden>
+              <div class="page-heading"><div><span class="eyebrow">Plan ahead</span><h1 id="academic-calendar-title">Academic calendar</h1><p class="muted">Important dates for your program.</p></div></div>
+              <div id="calendar-events-list" class="announcement-list"></div>
+            </section>
+
+            <section id="page-profile" class="portal-page" aria-labelledby="profile-title" hidden>
+              <div class="page-heading"><div><span class="eyebrow">Your information</span><h1 id="profile-title">Student profile</h1><p class="muted">Contact the registrar to correct official record details.</p></div></div>
+              <div class="content-card profile-card"><dl class="profile-grid">
+                <dt>Full name</dt><dd id="profile-name">—</dd>
+                <dt>Student ID</dt><dd id="profile-student-number">—</dd>
+                <dt>College email</dt><dd id="profile-email">—</dd>
+                <dt>Age</dt><dd id="profile-age">—</dd>
+                <dt>Program</dt><dd id="profile-program">—</dd>
+                <dt>Year level</dt><dd id="profile-year">—</dd>
+                <dt>Academic year</dt><dd id="profile-academic-year">—</dd>
+              </dl></div>
+            </section>
+
+            <section id="page-announcements" class="portal-page" aria-labelledby="announcements-title" hidden>
+              <div class="page-heading"><div><span class="eyebrow">Campus updates</span><h1 id="announcements-title">Announcements</h1><p class="muted">Notices from your college.</p></div></div>
+              <div id="announcements-list" class="announcement-list"></div>
+            </section>
+
+            <section id="page-support" class="portal-page" aria-labelledby="support-title" hidden>
+              <div class="page-heading"><div><span class="eyebrow">We’re here to help</span><h1 id="support-title">Help & support</h1><p class="muted">Send a question to the student services team.</p></div></div>
+              <div class="content-card support-card">
+                <p id="support-message" class="notice" role="status" aria-live="polite" hidden></p>
+                <form id="support-form" class="form-stack">
+                  <div class="field"><label for="support-subject">Subject</label><input id="support-subject" maxlength="120" required></div>
+                  <div class="field"><label for="support-body">How can we help?</label><textarea id="support-body" rows="5" maxlength="4000" required></textarea></div>
+                  <button class="button button-primary" type="submit">Send request</button>
+                </form>
+                <div class="support-history">
+                  <div class="section-heading"><div><span class="eyebrow">Your requests</span><h2>Support history</h2></div></div>
+                  <div class="table-scroll"><table><thead><tr><th>Submitted</th><th>Subject</th><th>Status</th></tr></thead><tbody id="support-history-body"></tbody></table></div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <div id="admin-content" class="portal-layout" hidden>
+          <aside class="sidebar">
+            <div class="sidebar-label">Administration</div>
+            <nav class="side-nav" aria-label="Administration pages">
+              <button type="button" data-admin-page="dashboard" aria-current="page">Overview</button>
+              <button type="button" data-admin-page="requests">Enrollment requests</button>
+              <button type="button" data-admin-page="students">Students</button>
+              <button type="button" data-admin-page="programs">Programs</button>
+              <button type="button" data-admin-page="subjects">Subjects</button>
+              <button type="button" data-admin-page="schedules">Schedules</button>
+              <button type="button" data-admin-page="enrollments">Enrollments</button>
+              <button type="button" data-admin-page="attendance">Attendance</button>
+              <button type="button" data-admin-page="calendar">Academic calendar</button>
+              <button type="button" data-admin-page="announcements">Announcements</button>
+              <button type="button" data-admin-page="support">Support requests</button>
+            </nav>
+          </aside>
+
+          <div class="page-content">
+            <p id="admin-message" class="notice" role="status" aria-live="polite" hidden></p>
+            <section id="admin-page-dashboard" class="admin-page">
+              <div class="page-heading"><div><span class="eyebrow">Administration</span><h1>Portal overview</h1><p class="muted">Manage student access and academic portal data.</p></div></div>
+              <div class="summary-grid admin-summary">
+                <article class="summary-card"><span>Pending requests</span><strong id="admin-pending-count">—</strong></article>
+                <article class="summary-card"><span>Active students</span><strong id="admin-active-count">—</strong></article>
+                <article class="summary-card"><span>Programs</span><strong id="admin-program-count">—</strong></article>
+              </div>
+              <div class="content-card">
+                <div class="section-heading"><div><span class="eyebrow">Action needed</span><h2>Recent enrollment requests</h2></div><button class="text-button" type="button" data-admin-page="requests">Review requests</button></div>
+                <div class="table-scroll"><table><thead><tr><th>Student</th><th>Student ID</th><th>Program</th><th>Year</th><th>Request date</th><th>Action</th></tr></thead><tbody id="admin-dashboard-requests"></tbody></table></div>
+              </div>
+            </section>
+
+            <section id="admin-page-requests" class="admin-page" hidden>
+              <div class="page-heading"><div><span class="eyebrow">Access management</span><h1>Enrollment requests</h1><p class="muted">Verify student IDs against official records before approving.</p></div></div>
+              <div class="content-card table-card"><div class="table-scroll"><table><thead><tr><th>Student</th><th>Assign student ID</th><th>Email</th><th>Age</th><th>Program</th><th>Year</th><th>Academic year</th><th>Requested</th><th>Action</th></tr></thead><tbody id="admin-requests-body"></tbody></table></div></div>
+            </section>
+
+            <section id="admin-page-students" class="admin-page" hidden>
+              <div class="page-heading"><div><span class="eyebrow">Student records</span><h1>Students</h1><p class="muted">Review active, pending, and suspended accounts.</p></div></div>
+              <form id="admin-student-search" class="inline-search"><label class="sr-only" for="admin-student-query">Search students</label><input id="admin-student-query" placeholder="Search name or student ID"><button class="button button-outline" type="submit">Search</button></form>
+              <div class="content-card table-card"><div class="table-scroll"><table><thead><tr><th>Student</th><th>Student ID</th><th>Age</th><th>Program</th><th>Year</th><th>Status</th><th>Action</th></tr></thead><tbody id="admin-students-body"></tbody></table></div></div>
+            </section>
+
+            <section id="admin-page-programs" class="admin-page" hidden>
+              <div class="page-heading"><div><span class="eyebrow">Academic catalog</span><h1>Programs</h1><p class="muted">Add the college programs available to students.</p></div></div>
+              <div class="content-card admin-form-card"><form id="admin-program-form" class="form-row admin-program-form">
+                <div class="field"><label for="program-code">Program code</label><input id="program-code" maxlength="24" required></div>
+                <div class="field"><label for="program-name">Program name</label><input id="program-name" maxlength="160" required></div>
+                <button class="button button-primary" type="submit">Add program</button>
+              </form></div>
+              <div class="content-card table-card"><div class="table-scroll"><table><thead><tr><th>Code</th><th>Name</th><th>Visibility</th><th>Action</th></tr></thead><tbody id="admin-programs-body"></tbody></table></div></div>
+            </section>
+
+            <section id="admin-page-subjects" class="admin-page" hidden>
+              <div class="page-heading"><div><span class="eyebrow">Academic catalog</span><h1>Subjects</h1><p class="muted">Create subjects for a program, year level, and academic year.</p></div></div>
+              <div class="content-card admin-form-card"><form id="admin-subject-form" class="form-grid">
+                <div class="field"><label for="subject-code">Subject code</label><input id="subject-code" maxlength="32" required></div>
+                <div class="field"><label for="subject-title">Subject name</label><input id="subject-title" maxlength="160" required></div>
+                <div class="field"><label for="subject-program">Program</label><select id="subject-program" required></select></div>
+                <div class="field"><label for="subject-year-level">Year level</label><input id="subject-year-level" type="number" min="1" max="8" required></div>
+                <div class="field"><label for="subject-academic-year">Academic year</label><input id="subject-academic-year" placeholder="e.g. 2026–2027" required></div>
+                <div class="field"><label for="subject-term">Term</label><input id="subject-term" placeholder="e.g. Semester 1" required></div>
+                <div class="field"><label for="subject-units">Units</label><input id="subject-units" type="number" min="0" max="99" step="0.5" required></div>
+                <div class="field"><label for="subject-instructor">Instructor</label><input id="subject-instructor" maxlength="160"></div>
+                <button class="button button-primary" type="submit">Add subject</button>
+              </form></div>
+              <div class="content-card table-card"><div class="table-scroll"><table><thead><tr><th>Code</th><th>Subject</th><th>Program</th><th>Year</th><th>Academic year</th><th>Term</th></tr></thead><tbody id="admin-subjects-body"></tbody></table></div></div>
+            </section>
+
+            <section id="admin-page-schedules" class="admin-page" hidden>
+              <div class="page-heading"><div><span class="eyebrow">Class planning</span><h1>Schedules</h1><p class="muted">Add meeting times for an existing subject.</p></div></div>
+              <div class="content-card admin-form-card"><form id="admin-schedule-form" class="form-grid">
+                <div class="field"><label for="schedule-subject">Subject</label><select id="schedule-subject" required></select></div>
+                <div class="field"><label for="schedule-day">Day</label><select id="schedule-day" required><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select></div>
+                <div class="field"><label for="schedule-start">Start time</label><input id="schedule-start" type="time" required></div>
+                <div class="field"><label for="schedule-end">End time</label><input id="schedule-end" type="time" required></div>
+                <div class="field"><label for="schedule-room">Room</label><input id="schedule-room" maxlength="80"></div>
+                <div class="field"><label for="schedule-instructor">Instructor</label><input id="schedule-instructor" maxlength="160"></div>
+                <button class="button button-primary" type="submit">Add meeting</button>
+              </form></div>
+              <div class="content-card table-card"><div class="table-scroll"><table><thead><tr><th>Day</th><th>Time</th><th>Subject</th><th>Room</th><th>Instructor</th><th>Action</th></tr></thead><tbody id="admin-schedules-body"></tbody></table></div></div>
+            </section>
+
+            <section id="admin-page-enrollments" class="admin-page" hidden>
+              <div class="page-heading"><div><span class="eyebrow">Class registration</span><h1>Enrollments</h1><p class="muted">Assign active students to subjects and maintain released grades.</p></div></div>
+              <div class="content-card admin-form-card"><form id="admin-enrollment-form" class="form-grid">
+                <div class="field"><label for="enrollment-student">Student</label><select id="enrollment-student" required></select></div>
+                <div class="field"><label for="enrollment-subject">Subject</label><select id="enrollment-subject" required></select></div>
+                <button class="button button-primary" type="submit">Enroll student</button>
+              </form></div>
+              <div class="content-card table-card"><div class="table-scroll"><table><thead><tr><th>Student</th><th>Subject</th><th>Grade</th><th>Action</th></tr></thead><tbody id="admin-enrollments-body"></tbody></table></div></div>
+            </section>
+
+            <section id="admin-page-attendance" class="admin-page" hidden>
+              <div class="page-heading"><div><span class="eyebrow">Academic records</span><h1>Attendance</h1><p class="muted">Record and review attendance for active students.</p></div></div>
+              <div class="content-card admin-form-card"><form id="admin-attendance-form" class="form-grid">
+                <div class="field"><label for="attendance-student">Student</label><select id="attendance-student" required></select></div>
+                <div class="field"><label for="attendance-subject">Subject</label><select id="attendance-subject" required></select></div>
+                <div class="field"><label for="attendance-date">Date</label><input id="attendance-date" type="date" required></div>
+                <div class="field"><label for="attendance-status">Status</label><select id="attendance-status" required><option value="present">Present</option><option value="late">Late</option><option value="absent">Absent</option><option value="excused">Excused</option></select></div>
+                <div class="field field-wide"><label for="attendance-note">Note (optional)</label><input id="attendance-note" maxlength="500"></div>
+                <button class="button button-primary" type="submit">Save attendance</button>
+              </form></div>
+              <div class="content-card table-card"><div class="table-scroll"><table><thead><tr><th>Date</th><th>Student</th><th>Subject</th><th>Status</th><th>Note</th></tr></thead><tbody id="admin-attendance-body"></tbody></table></div></div>
+            </section>
+
+            <section id="admin-page-calendar" class="admin-page" hidden>
+              <div class="page-heading"><div><span class="eyebrow">Campus planning</span><h1>Academic calendar</h1><p class="muted">Publish important dates for all students or target a program and year level.</p></div></div>
+              <div class="content-card admin-form-card"><form id="admin-calendar-form" class="form-grid">
+                <div class="field"><label for="calendar-title">Event title</label><input id="calendar-title" maxlength="180" required></div>
+                <div class="field"><label for="calendar-date">Date</label><input id="calendar-date" type="date" required></div>
+                <div class="field"><label for="calendar-program">Program (optional)</label><select id="calendar-program"></select></div>
+                <div class="field"><label for="calendar-year-level">Year level (optional)</label><input id="calendar-year-level" type="number" min="1" max="8"></div>
+                <div class="field field-wide"><label for="calendar-description">Details</label><textarea id="calendar-description" rows="3" maxlength="4000"></textarea></div>
+                <button class="button button-primary" type="submit">Add calendar event</button>
+              </form></div>
+              <div class="content-card table-card"><div class="table-scroll"><table><thead><tr><th>Date</th><th>Event</th><th>Target</th><th>Action</th></tr></thead><tbody id="admin-calendar-body"></tbody></table></div></div>
+            </section>
+
+            <section id="admin-page-announcements" class="admin-page" hidden>
+              <div class="page-heading"><div><span class="eyebrow">Campus updates</span><h1>Announcements</h1><p class="muted">Publish notices for all students or target a program and year level.</p></div></div>
+              <div class="content-card admin-form-card"><form id="admin-announcement-form" class="form-grid">
+                <div class="field"><label for="announcement-title">Title</label><input id="announcement-title" maxlength="180" required></div>
+                <div class="field"><label for="announcement-program">Program (optional)</label><select id="announcement-program"></select></div>
+                <div class="field"><label for="announcement-year-level">Year level (optional)</label><input id="announcement-year-level" type="number" min="1" max="8"></div>
+                <div class="field field-wide"><label for="announcement-body">Message</label><textarea id="announcement-body" rows="4" maxlength="8000" required></textarea></div>
+                <label class="check-line"><input id="announcement-publish" type="checkbox" checked> Publish immediately</label>
+                <button class="button button-primary" type="submit">Save announcement</button>
+              </form></div>
+              <div class="content-card table-card"><div class="table-scroll"><table><thead><tr><th>Title</th><th>Target</th><th>Published</th><th>Action</th></tr></thead><tbody id="admin-announcements-body"></tbody></table></div></div>
+            </section>
+
+            <section id="admin-page-support" class="admin-page" hidden>
+              <div class="page-heading"><div><span class="eyebrow">Student services</span><h1>Support requests</h1><p class="muted">Review and update student support requests.</p></div></div>
+              <div class="content-card table-card"><div class="table-scroll"><table><thead><tr><th>Student</th><th>Subject</th><th>Message</th><th>Status</th><th>Update</th></tr></thead><tbody id="admin-support-body"></tbody></table></div></div>
+            </section>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>Student portal setup draft</span>
+      <span>Academic records are private and require an approved account.</span>
+    </footer>
+  </div>
+</body>
+</html>
